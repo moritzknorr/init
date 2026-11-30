@@ -48,6 +48,10 @@ ai/install.sh
 
 Launches an EC2 instance interactively. Requires a local `scripts/aws_config.sh` (gitignored) with subnet and security group IDs — copy `aws_config.sh.example` to get started.
 
+### hetzner.sh
+
+Provisions a fresh Ubuntu 26.04 Hetzner Cloud instance for 24/7 operation: removes any default `ubuntu` user, creates `knorr` (`chmod 700 /home/knorr`, passwordless `sudo`, `loginctl enable-linger knorr`), installs `dotfiles/install.sh` as `knorr`, sets locale `en_GB.UTF-8` and timezone `Europe/Berlin`, installs `scripts/software.txt`, system Python (`python3-venv`, `python3-pip`), `aws-cli` (snap), and Docker CE, enables `unattended-upgrades`, `fail2ban`, and `ufw` (OpenSSH only), and hardens SSH (`PermitRootLogin no`, `PasswordAuthentication no`, switching from socket-activated `ssh.socket` to `ssh.service`).
+
 ## Desktop
 
 Hyprland compositor with waybar, wofi launcher, hyprlock, hyprpaper, kitty terminal, and solaar for Logitech peripherals.
