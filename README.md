@@ -2,6 +2,8 @@
 
 Personal configuration repository — dotfiles, NixOS system config, desktop environment, and utility scripts.
 
+> **Public repository:** This repo is and remains **public** — never commit secrets, private keys, internal URLs/IPs, or company/customer internals.
+
 ## Structure
 
 ```
