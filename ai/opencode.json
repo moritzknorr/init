@@ -1,10 +1,40 @@
 {
   "$schema": "https://opencode.ai/config.json",
+  "model": "google-vertex/gemini-4-hydrogen",
+  "compaction": {
+    "auto": true,
+    "background": true,
+    "buffer": "70%",
+    "keep": {
+      "tokens": 25000
+    }
+  },
+  "agents": {
+    "explore": {
+      "model": "openrouter/anthropic/claude-haiku-5.5"
+    },
+    "general": {
+      "model": "openrouter/anthropic/claude-haiku-5.5"
+    },
+    "title": {
+      "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+    },
+    "summary": {
+      "model": "openrouter/deepseek/deepseek-v4.1-flash-1017"
+    }
+  },
+  "providers": {
+    "google-vertex": {
+      "settings": {
+        "project": "{env:GOOGLE_CLOUD_PROJECT}",
+        "location": "global"
+      }
+    }
+  },
   "experimental": {
     "subagent_depth": 1
   },
   "plugins": [
-    "superpowers@git+https://github.com/obra/superpowers.git",
     "@dietrichgebert/ponytail"
   ],
   "mcp": {
@@ -13,7 +43,9 @@
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
         "oauth": false,
-        "headers": { "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}" }
+        "headers": {
+          "CONTEXT7_API_KEY": "{env:CONTEXT7_API_KEY}"
+        }
       },
       "aventa": {
         "type": "remote",
@@ -24,7 +56,8 @@
         "url": "https://gmailmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://mail.google.com/ https://www.googleapis.com/auth/gmail.settings.basic https://www.googleapis.com/auth/gmail.settings.filters"
         }
       },
       "drive": {
@@ -32,7 +65,8 @@
         "url": "https://drivemcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/drive"
         }
       },
       "docs": {
@@ -40,7 +74,8 @@
         "url": "https://docsmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/drive"
         }
       },
       "sheets": {
@@ -48,7 +83,8 @@
         "url": "https://sheetsmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive"
         }
       },
       "slides": {
@@ -56,7 +92,8 @@
         "url": "https://slidesmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/presentations https://www.googleapis.com/auth/drive"
         }
       },
       "calendar": {
@@ -64,7 +101,8 @@
         "url": "https://calendarmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/calendar"
         }
       },
       "chat": {
@@ -72,7 +110,8 @@
         "url": "https://chatmcp.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/chat.spaces https://www.googleapis.com/auth/chat.memberships https://www.googleapis.com/auth/chat.messages https://www.googleapis.com/auth/chat.users.readstate https://www.googleapis.com/auth/chat.users.spacesettings"
         }
       },
       "people": {
@@ -80,18 +119,251 @@
         "url": "https://people.googleapis.com/mcp/v1",
         "oauth": {
           "client_id": "{env:GOOGLE_WORKSPACE_CLIENT_ID}",
-          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}"
+          "client_secret": "{env:GOOGLE_WORKSPACE_CLIENT_SECRET}",
+          "scope": "https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly"
+        }
+      },
+      "browse": {
+        "type": "local",
+        "command": [
+          "/home/knorr/.local/bin/browse",
+          "mcp"
+        ],
+        "cwd": "/home/knorr",
+        "pool": true,
+        "environment": {
+          "OPENCODE_BROWSER_RUNTIME": "auto-update"
+        }
+      },
+      "teams": {
+        "type": "local",
+        "command": [
+          "/home/knorr/.nvm/versions/node/v26.5.0/bin/node",
+          "/home/knorr/.nvm/versions/node/v26.5.0/bin/teams-mcp"
+        ],
+        "environment": {
+          "TEAMS_MCP_READ_ONLY": "true",
+          "TEAMS_MCP_TENANT_ID": "o365.aventa.io",
+          "TEAMS_MCP_SCOPES": "User.Read Chat.Read Team.ReadBasic.All Channel.ReadBasic.All ChannelMessage.Read.All"
         }
       }
     }
   },
   "permissions": [
-    { "action": "subagent", "resource": "*", "effect": "deny" },
-    { "action": "subagent", "resource": "explore", "effect": "allow" },
-    { "action": "subagent", "resource": "general", "effect": "allow" },
-    { "action": "external_directory", "resource": "/home/knorr/assistant/*", "effect": "allow" },
-    { "action": "read", "resource": "/home/knorr/assistant/*", "effect": "allow" },
-    { "action": "external_directory", "resource": "/home/knorr/init/ai/*", "effect": "allow" },
-    { "action": "read", "resource": "/home/knorr/init/ai/*", "effect": "allow" }
+    {
+      "action": "*",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "external_directory",
+      "resource": "*",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "*",
+      "effect": "deny"
+    },
+    {
+      "action": "subagent",
+      "resource": "explore",
+      "effect": "allow"
+    },
+    {
+      "action": "subagent",
+      "resource": "general",
+      "effect": "allow"
+    },
+    {
+      "action": "read",
+      "resource": "*.env",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.*",
+      "effect": "ask"
+    },
+    {
+      "action": "read",
+      "resource": "*.env.example",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rm /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -f /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -r /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -rf /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rm -fr /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "rmdir *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "rmdir /tmp/*",
+      "effect": "allow"
+    },
+    {
+      "action": "shell",
+      "resource": "shred *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "dd *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "mkfs*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git reset --hard *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git clean -f*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push --force*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "git push -f *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws s3 rm *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws lambda update-function-*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation deploy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "aws cloudformation delete-stack *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "cdk deploy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform apply *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "terraform destroy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sam deploy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "sls deploy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "serverless deploy *",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*prod*deploy*",
+      "effect": "ask"
+    },
+    {
+      "action": "shell",
+      "resource": "*deploy*prod*",
+      "effect": "ask"
+    },
+    {
+      "action": "drive_trash_file",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "gmail_trash_message",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "gmail_trash_thread",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "gmail_send_message",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "gmail_reply",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "gmail_forward",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "calendar_delete_event",
+      "resource": "*",
+      "effect": "ask"
+    },
+    {
+      "action": "opencode_worktree_remove",
+      "resource": "*",
+      "effect": "ask"
+    }
   ]
 }
