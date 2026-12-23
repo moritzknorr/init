@@ -1,6 +1,6 @@
 {
   "$schema": "https://opencode.ai/config.json",
-  "model": "google-vertex/gemini-4-hydrogen",
+  "model": "google-vertex/gemini-helium",
   "compaction": {
     "auto": true,
     "background": true,
@@ -28,6 +28,36 @@
       "settings": {
         "project": "{env:GOOGLE_CLOUD_PROJECT}",
         "location": "global"
+      },
+      "models": {
+        "gemini-helium": {
+          "modelID": "gemini-helium",
+          "name": "Gemini Helium",
+          "family": "gemini",
+          "releaseDate": "2026-12-18",
+          "package": "@opencode/ai/providers/google-vertex/gemini",
+          "capabilities": {
+            "tools": true,
+            "input": ["text", "image", "video", "audio", "pdf"],
+            "output": ["text"],
+            "temperature": true,
+            "reasoning": {
+              "supported": true,
+              "effort": ["minimal", "low", "medium", "high", "xhigh"]
+            }
+          },
+          "limit": {
+            "context": 1048576,
+            "output": 65536
+          },
+          "cost": {
+            "input": 1.5,
+            "output": 7.5,
+            "cache": {
+              "read": 0.075
+            }
+          }
+        }
       }
     }
   },
