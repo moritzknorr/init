@@ -24,6 +24,7 @@ Dieser Leitfaden fasst die typischen sprachlichen, strukturellen und technischen
 * **Markdown-Syntax statt Wikitext:** Verwendung von Rautezeichen für Überschriften (`## Geographie`), doppelten Sternchen für Fettschrift (`**Text**`) oder drei Bindestrichen (`---`) für Trennlinien.
 * **Überstrukturiere Listen:** Artikel, die fast nur aus Listen bestehen, wobei Aufzählungspunkte als echte Bullets (•), Bindestriche (-) oder Nummerierungen aus der Zwischenablage kopiert wurden.
 * **Emojis:** Unübliche Emojis vor Abschnittsüberschriften oder Listenpunkten.
+* **Isolierte Zierpunkte / Status-Dots:** Einzelne dekorative Punkte vor Firmennamen, Eyebrow-Labels, Überschriften oder Badges (`accent-dot`, farbige Mini-Kreise) als typisches Muster KI-generierter Designs.
 * **Fehlerhafter Wikitext:** Auftreten von Code-Resten wie *"Gehe zu Suche Nr."* (entsteht beim Kopieren von KI-Texten mit externen Verlinkungen seit Februar 2025).
 
 ## 4. Benutzerbezogene Kriterien

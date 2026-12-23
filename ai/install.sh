@@ -28,7 +28,7 @@ CONTEXT7_API_KEY_ENV="CONTEXT7_API_KEY"
 # Google Workspace remote MCP servers (8 endpoints sharing one OAuth 2.0 client).
 GW_CLIENT_ID_ENV="GOOGLE_WORKSPACE_CLIENT_ID"
 GW_CLIENT_SECRET_ENV="GOOGLE_WORKSPACE_CLIENT_SECRET"
-GW_SCOPES="https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/documents.readonly https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/presentations.readonly https://www.googleapis.com/auth/presentations https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/chat.spaces.readonly https://www.googleapis.com/auth/chat.memberships.readonly https://www.googleapis.com/auth/chat.messages.readonly https://www.googleapis.com/auth/chat.messages.create https://www.googleapis.com/auth/chat.users.readstate https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly"
+GW_SCOPES="https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/documents.readonly https://www.googleapis.com/auth/documents https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/presentations.readonly https://www.googleapis.com/auth/presentations https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/chat.spaces.readonly https://www.googleapis.com/auth/chat.memberships.readonly https://www.googleapis.com/auth/chat.messages.readonly https://www.googleapis.com/auth/chat.messages.create https://www.googleapis.com/auth/chat.users.readstate https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly"
 
 echo "Installing AI configurations..."
 
@@ -125,9 +125,22 @@ if [ -n "$GW_CLIENT_ID" ] && [ -n "$GW_CLIENT_SECRET" ]; then
 fi
 
 # --- Global instruction files ----------------------------------------------
+# Append optional private overlay (~/init-private/ai/AI.md) so internals stay
+# out of this public repository.
+PRIVATE_AI_MD="${INIT_PRIVATE_DIR:-$HOME/init-private}/ai/AI.md"
+write_instructions() {
+    local target="$1"
+    mkdir -p "$(dirname "$target")"
+    if [ -f "$PRIVATE_AI_MD" ]; then
+        { cat "$DIR/AI.md"; printf '\n'; cat "$PRIVATE_AI_MD"; } > "$target"
+    else
+        cp "$DIR/AI.md" "$target"
+    fi
+}
+
 # Claude Code reads ~/.claude/CLAUDE.md
 mkdir -p ~/.claude/agents
-cp "$DIR/AI.md" ~/.claude/CLAUDE.md
+write_instructions ~/.claude/CLAUDE.md
 ln -sfn "$DIR/agents" ~/.claude/agents/local
 ln -sfn "$DIR/commands" ~/.claude/commands
 
@@ -157,9 +170,14 @@ else
 fi
 
 # OpenCode reads ~/.config/opencode/AGENTS.md
-mkdir -p ~/.config/opencode/agents
-cp "$DIR/AI.md" ~/.config/opencode/AGENTS.md
+mkdir -p ~/.config/opencode/agents ~/.config/opencode/commands
+write_instructions ~/.config/opencode/AGENTS.md
 ln -sfn "$DIR/agents" ~/.config/opencode/agents/local
+find ~/.config/opencode/commands -maxdepth 1 -xtype l -delete 2>/dev/null || true
+for cmd in "$DIR/commands"/*.md; do
+    [ -e "$cmd" ] || continue
+    ln -sfn "$cmd" ~/.config/opencode/commands/"$(basename "$cmd")"
+done
 
 # Install the OpenCode global config from the declarative template in this repo.
 # Secrets are NOT inlined here — they live in shell rc files and are pulled in
@@ -315,7 +333,7 @@ fi
 
 # Gemini CLI reads ~/.gemini/GEMINI.md
 mkdir -p ~/.gemini
-cp "$DIR/AI.md" ~/.gemini/GEMINI.md
+write_instructions ~/.gemini/GEMINI.md
 
 # --- Fetch Voltagent subagents (cached) -------------------------------------
 echo "Fetching Voltagent agents from GitHub..."
@@ -366,9 +384,7 @@ install_voltagent() {
 
 echo "Installing Voltagent agents..."
 install_voltagent "$CLAUDE_VOLT" 0
-install_voltagent "$OPENCODE_VOLT" 1
-
-count="$(find "$OPENCODE_VOLT" -type f -name "*.md" | wc -l | tr -d ' ')"
+count="$(find "$CLAUDE_VOLT" -type f -name "*.md" | wc -l | tr -d ' ')"
 echo "Voltagent agents installed ($count agents)."
 
 echo "AI configs installed."

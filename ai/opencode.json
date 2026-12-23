@@ -176,6 +176,11 @@
       "effect": "allow"
     },
     {
+      "action": "subagent",
+      "resource": "reviewer",
+      "effect": "allow"
+    },
+    {
       "action": "read",
       "resource": "*.env",
       "effect": "ask"

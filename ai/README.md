@@ -4,15 +4,16 @@ Shared AI agent configuration deployed across **Claude Code**, **OpenCode**, and
 
 ## What it does
 
-`install.sh` performs two jobs:
+`install.sh` performs four jobs:
 
-1. **Global instructions** — copies `AI.md` to each tool's global instruction file.
-2. **Custom agents** — symlinks this repo's `agents/` into each tool, and downloads the
+1. **Global instructions** — deploys `AI.md` (plus optional `~/init-private/ai/AI.md` overlay) to each tool's global instruction file.
+2. **Custom agents & commands** — symlinks this repo's `agents/` and `commands/` into each tool, and downloads the
    [VoltAgent](https://github.com/VoltAgent/awesome-claude-code-subagents) subagent collection
-   into the tools' system directories (kept out of this repo).
+   into Claude Code's system directory (kept out of this repo).
 3. **Plugins** — registers the [superpowers](https://github.com/obra/superpowers) plugin
    for both **OpenCode** (via `opencode.json`) and **Claude Code** (via the `claude` CLI).
    Idempotent; existing plugins/MCP/secrets preserved.
+4. **Private overlay** — if `${INIT_PRIVATE_DIR:-$HOME/init-private}/ai/AI.md` exists, appends it after `AI.md` so company/team internals stay in a separate private repository (`moritzknorr/init-private`).
 
 ## Usage
 
@@ -34,11 +35,11 @@ ai/
 
 ## Install targets
 
-| Tool        | Global instructions          | Local agents (symlink)                | VoltAgent agents (downloaded)         |
-| ----------- | ---------------------------- | ------------------------------------- | ------------------------------------- |
-| Claude Code | `~/.claude/CLAUDE.md`        | `~/.claude/agents/local`              | `~/.claude/agents/voltagent`          |
-| OpenCode    | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/local`   | `~/.config/opencode/agents/voltagent` |
-| Gemini CLI  | `~/.gemini/GEMINI.md`        | —                                     | —                                     |
+| Tool        | Global instructions            | Local agents (symlink)            | Commands (symlink)                      | VoltAgent agents (downloaded)         |
+| ----------- | ------------------------------ | --------------------------------- | --------------------------------------- | ------------------------------------- |
+| Claude Code | `~/.claude/CLAUDE.md`          | `~/.claude/agents/local`          | `~/.claude/commands`                    | `~/.claude/agents/voltagent`          |
+| OpenCode    | `~/.config/opencode/AGENTS.md` | `~/.config/opencode/agents/local` | `~/.config/opencode/commands/<cmd>.md`  | `~/.config/opencode/agents/voltagent` |
+| Gemini CLI  | `~/.gemini/GEMINI.md`          | —                                 | —                                       | —                                     |
 
 VoltAgent agents are **not** committed to this repo. They are cached in
 `~/.cache/voltagent-subagents` and copied into each tool's system directory on install.
